@@ -1,5 +1,7 @@
 package model.entities;
 
+import model.exceptions.DomainException;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
@@ -11,7 +13,12 @@ public class Reserva {
 
     private static SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
-    public Reserva(Integer numQuarto, Date checkIn, Date checkOut) {
+    //propagando a excessao ao invés de trata-la
+    public Reserva(Integer numQuarto, Date checkIn, Date checkOut) throws DomainException {
+        if (!checkOut.after(checkIn)) {
+            throw new DomainException("Erro na reserva: a data de check-out deve ser posterior à data de check-in");
+        }
+
         this.numQuarto = numQuarto;
         this.checkIn = checkIn;
         this.checkOut = checkOut;
@@ -39,20 +46,18 @@ public class Reserva {
     }
 
     // delegando a lógica de atualizacao na classe Reserva, na funcao de atualizaar
-    public String atualizarData() {
+    // o throw propaga a excessao na assinatura do metodo
+    public void atualizarData(Date checkIn, Date checkOut) throws DomainException {
 
         Date now = new Date();
-        if (checkIn.before(now) || checkOut.before(now)) {
-            return "Erro na reserva: as datas de reserva para atualização devem ser datas futuras";
+        if (this.checkIn.before(now) || this.checkOut.before(now)) {
+            //esse metodo do java, é usado para qndo os argumentos q vc passa p/ um metodo, sao invalidos
+            throw new DomainException("Erro na reserva: as datas de reserva para atualização devem ser datas futuras");
         }
-        if (!checkOut.after(checkIn)) {
-            return "Erro na reserva: a data de check-out deve ser posterior à data de check-in";
-        }
-        this.checkIn = checkOut;
-        this.checkOut = checkIn;
 
-        // se retornar nulo, nao ocorreu nenhum erro
-        return null;
+        this.checkIn = this.checkOut;
+        this.checkOut = this.checkIn;
+
     }
 
     @Override
